@@ -103,7 +103,17 @@
     $('tabs').appendChild(b);
   });
 
-  auth.signInAnonymously().catch(function(){ note('تعذر الاتصال — جرّب تحديث الصفحة.', true); });
+  (function(){
+    var done=false;
+    var t=setTimeout(function(){ if(!done) note('الاتصال بطيء — بنحاول تاني… لو فضل كده حدّث الصفحة.', true); }, 8000);
+    function go(n){
+      auth.signInAnonymously().then(function(){ done=true; clearTimeout(t); note(''); }).catch(function(e){
+        if(n<2){ setTimeout(function(){ go(n+1); }, 1500); }
+        else { done=true; clearTimeout(t); note('تعذر الاتصال — جرّب تحديث الصفحة.', true); }
+      });
+    }
+    go(0);
+  })();
 
   function listen(){
     if (unsub) { unsub(); unsub = null; }
